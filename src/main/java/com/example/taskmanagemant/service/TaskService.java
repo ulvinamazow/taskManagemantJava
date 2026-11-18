@@ -12,10 +12,12 @@ import com.example.taskmanagemant.exception.TaskAlreadyExistsException;
 import com.example.taskmanagemant.exception.TaskNotFoundException;
 import com.example.taskmanagemant.repository.TaskRepository;
 import com.example.taskmanagemant.dto.request.AddTaskRequestDto;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Service
 public class TaskService {
     private final TaskRepository repository;
     private final TaskConverter converter;
