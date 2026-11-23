@@ -1,6 +1,7 @@
 package com.example.taskmanagemant.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(TaskNotFoundException.class)
@@ -70,6 +72,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         Map<String, Object> response = new LinkedHashMap<>();
+        log.error("Data integrity violation, path={}", request.getRequestURI(), ex);
         response.put("path", request.getRequestURI());
         response.put("message", "Data integrity violation");
         response.put("status", 409);
@@ -79,15 +82,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex,
             HttpServletRequest request
     ) {
         Map<String, Object> response = new LinkedHashMap<>();
+        log.warn("Malformed request body, path={}", request.getRequestURI());
         response.put("path", request.getRequestURI());
         response.put("message", "Body was malformed or not readable");
-        response.put("status", 409);
+        response.put("status", 400);
         response.put("timestamp", LocalDateTime.now());
 
         return response;
@@ -100,8 +104,9 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         Map<String, Object> response = new LinkedHashMap<>();
+        log.warn("Method argument type error");
         response.put("path", request.getRequestURI());
-        response.put("message", ex.getMessage());
+        response.put("message", "Method argument type error");
         response.put("status", 400);
         response.put("timestamp", LocalDateTime.now());
 
@@ -121,6 +126,8 @@ public class GlobalExceptionHandler {
                                 error.getField(),
                                 error.getDefaultMessage()
                         ));
+
+        log.warn("Validation error, path={}, errors={}", request.getRequestURI(), errors);
         response.put("path", request.getRequestURI());
         response.put("message", "Validation error");
         response.put("status", 400);
@@ -137,8 +144,9 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         Map<String, Object> response = new LinkedHashMap<>();
+        log.error("Internal server error, path={}", request.getRequestURI(), ex);
         response.put("path", request.getRequestURI());
-        response.put("message", ex.getMessage());
+        response.put("message", "Internal server error");
         response.put("status", 500);
         response.put("timestamp", LocalDateTime.now());
 

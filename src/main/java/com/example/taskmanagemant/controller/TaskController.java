@@ -1,14 +1,14 @@
 package com.example.taskmanagemant.controller;
-
-
+import com.example.taskmanagemant.dto.response.PageResponseDto;
 import com.example.taskmanagemant.dto.request.AddTaskRequestDto;
 import com.example.taskmanagemant.dto.request.UpdateTaskRequestDto;
 import com.example.taskmanagemant.dto.response.AllTaskResponseDto;
 import com.example.taskmanagemant.dto.response.TaskResponseDto;
+import com.example.taskmanagemant.entity.enums.TaskPriority;
+import com.example.taskmanagemant.entity.enums.TaskStatus;
 import com.example.taskmanagemant.service.TaskService;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
@@ -19,8 +19,13 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<AllTaskResponseDto> getAll() {
-        return service.getAll();
+    public PageResponseDto<AllTaskResponseDto> getAll(
+            @RequestParam(defaultValue = "0") int pageNumber,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) TaskStatus taskStatus,
+            @RequestParam(required = false) TaskPriority taskPriority
+            ) {
+        return service.getAll(pageNumber, pageSize, taskStatus, taskPriority);
     }
 
     @GetMapping("/{id}")
@@ -37,6 +42,7 @@ public class TaskController {
     public void deleteById(@PathVariable Integer id) {
         service.deleteById(id);
     }
+
     @PutMapping("/{id}")
     public void updateTask(@PathVariable Integer id, @RequestBody UpdateTaskRequestDto requestDto) {
         service.updateTask(id, requestDto);
