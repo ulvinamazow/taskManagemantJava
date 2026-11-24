@@ -1,24 +1,26 @@
 package com.example.taskmanagemant.exception;
 
+import com.example.taskmanagemant.controller.TaskController;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = TaskController.class)
 @Slf4j
-public class GlobalExceptionHandler {
+public class GlobalTaskExceptionHandler {
 
     @ExceptionHandler(TaskNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -122,10 +124,10 @@ public class GlobalExceptionHandler {
         Map<String, Object> response = new LinkedHashMap<>();
         Map<String, Object> errors =  new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                        .forEach(error -> errors.putIfAbsent(
-                                error.getField(),
-                                error.getDefaultMessage()
-                        ));
+                .forEach(error -> errors.putIfAbsent(
+                        error.getField(),
+                        error.getDefaultMessage()
+                ));
 
         log.warn("Validation error, path={}, errors={}", request.getRequestURI(), errors);
         response.put("path", request.getRequestURI());
