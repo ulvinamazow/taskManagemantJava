@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.TaskExceptions;
 
 public class TaskNotFoundException extends RuntimeException {
     public TaskNotFoundException(String message) {

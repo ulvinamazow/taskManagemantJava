@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AllUserResponseDto {
     String username;
-    String password;
     String email;
+    String firstName;
+    String lastName;
 }

@@ -8,8 +8,6 @@ import com.example.taskmanagemant.dto.response.UserResponseDto;
 import com.example.taskmanagemant.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +19,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponseDto create(@Valid @RequestBody UserCreateRequestDto request) {
+    public UserResponseDto saveUser(@Valid @RequestBody UserCreateRequestDto request) {
         return service.saveUser(request);
     }
 
@@ -32,8 +30,10 @@ public class UserController {
 
     @GetMapping
     public UserPageResponse<UserResponseDto> getAll(
-            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
-        return service.getAll(pageable);
+            @RequestParam(defaultValue = "0", required = false) int pageNumber,
+            @RequestParam(defaultValue = "10", required = false) int pageSize
+    ) {
+        return service.getAll(pageNumber, pageSize);
     }
 
     @PutMapping("/{id}")

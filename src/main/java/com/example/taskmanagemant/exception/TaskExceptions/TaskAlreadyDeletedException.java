@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.TaskExceptions;
 
 public class TaskAlreadyDeletedException extends RuntimeException {
     public TaskAlreadyDeletedException(String message) {

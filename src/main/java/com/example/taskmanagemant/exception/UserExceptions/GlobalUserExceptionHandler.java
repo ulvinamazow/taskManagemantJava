@@ -1,6 +1,5 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.UserExceptions;
 
-import com.example.taskmanagemant.controller.TaskController;
 import com.example.taskmanagemant.controller.UserController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +38,20 @@ public class GlobalUserExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Validation failed", errors);
     }
 
-    private ResponseEntity<UserErrorResponse> build(HttpStatus status, String message,
+
+    @ExceptionHandler(UserAlreadyDeletedException.class)
+    public ResponseEntity<UserErrorResponse> handleUserDeleted(UserAlreadyDeletedException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(UserAlreadyActivateException.class)
+    public ResponseEntity<UserErrorResponse> handleUserAlreadyActivate(UserAlreadyActivateException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+
+    private ResponseEntity<UserErrorResponse> build(HttpStatus status,
+                                                    String message,
                                                     Map<String, String> errors)
     {
         return ResponseEntity.status(status)

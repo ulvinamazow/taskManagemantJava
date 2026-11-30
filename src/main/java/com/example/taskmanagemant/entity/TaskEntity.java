@@ -13,11 +13,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TaskEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     Integer id;
 
     @Column(name = "title", length = 40, nullable = false, unique = true)
@@ -43,6 +45,17 @@ public class TaskEntity {
     @Column(name = "created_at")
     LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "updated_at")
+    LocalDateTime updatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    UserEntity createdBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignee_id")
+    UserEntity assignee;
+
     @PrePersist
     public void onCreate() {
         if (taskStatus == null) {
@@ -52,5 +65,10 @@ public class TaskEntity {
         if (status == null) {
             status = true;
         }
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

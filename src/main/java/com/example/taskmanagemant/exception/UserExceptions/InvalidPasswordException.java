@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.UserExceptions;
 
 public class InvalidPasswordException extends RuntimeException{
     public InvalidPasswordException(String message) {

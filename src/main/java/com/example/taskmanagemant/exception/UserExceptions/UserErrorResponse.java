@@ -1,11 +1,11 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.UserExceptions;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
+@Getter
 public class UserErrorResponse {
     int status;
     String message;
@@ -13,7 +13,9 @@ public class UserErrorResponse {
     LocalDateTime timestamp;
 
     public UserErrorResponse(int value, String message, Map<String, String> errors, LocalDateTime now) {
-
-
+        this.status = value;
+        this.message = message;
+        this.errors = errors;
+        this.timestamp = now;
     }
 }

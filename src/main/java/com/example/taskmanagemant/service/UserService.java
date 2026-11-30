@@ -4,24 +4,19 @@ import com.example.taskmanagemant.converter.UserConverter;
 import com.example.taskmanagemant.dto.request.ChangePasswordRequestDto;
 import com.example.taskmanagemant.dto.request.UserCreateRequestDto;
 import com.example.taskmanagemant.dto.request.UserUpdateRequestDto;
-import com.example.taskmanagemant.dto.response.AllTaskResponseDto;
-import com.example.taskmanagemant.dto.response.PageResponseDto;
 import com.example.taskmanagemant.dto.response.UserPageResponse;
 import com.example.taskmanagemant.dto.response.UserResponseDto;
 import com.example.taskmanagemant.entity.UserEntity;
-import com.example.taskmanagemant.exception.InvalidPasswordException;
-import com.example.taskmanagemant.exception.UserAlreadyExistsException;
-import com.example.taskmanagemant.exception.UserNotFoundException;
+import com.example.taskmanagemant.exception.UserExceptions.*;
 import com.example.taskmanagemant.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 public class UserService {
@@ -29,7 +24,7 @@ public class UserService {
     private final UserConverter converter;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository repository, UserConverter converter, UserConverter converter1, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository repository, UserConverter converter, PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.converter = converter;
         this.passwordEncoder = passwordEncoder;
@@ -49,24 +44,31 @@ public class UserService {
         return converter.toUserResponseDtoFromUserEntity(repository.save(entity));
     }
 
-    public UserResponseDto getById(Integer Id) {
-        return converter.toUserResponseDtoFromUserEntity(findActiveUser(Id));
+    public UserResponseDto getById(Integer id) {
+        return converter.toUserResponseDtoFromUserEntity(getActiveUser(id));
     }
 
-    public UserPageResponse<UserResponseDto> getAll(Pageable pageable) {
-        return UserPageResponse.of(
-                repository.findAllByEnabledTrue(pageable).map(converter::toUserResponseDtoFromUserEntity)
-        );
+    public UserPageResponse<UserResponseDto> getAll(int pageNumber, int pageSize) {
+        Pageable pageable = PageRequest.of(
+                pageNumber,
+                pageSize,
+                Sort.by(Sort.Direction.DESC, "id"));
+
+        Page<UserResponseDto> page = repository
+                .findAllByIsEnabledTrue(pageable)
+                .map(converter::toUserResponseDtoFromUserEntity);
+
+        return UserPageResponse.of(page);
     }
 
-    public UserResponseDto updateUser(Integer Id, UserUpdateRequestDto request) {
-        UserEntity entity = findActiveUser(Id);
+    public UserResponseDto updateUser(Integer id, UserUpdateRequestDto request) {
+        UserEntity entity = getActiveUser(id);
 
-        if (repository.existsByUsernameAndIdNot(request.getUsername(), Id)) {
+        if (repository.existsByUsernameAndIdNot(request.getUsername(), id)) {
             throw new UserAlreadyExistsException("username", request.getUsername());
         }
 
-        if (repository.existsByEmailAndIdNot(request.getEmail(), Id)) {
+        if (repository.existsByEmailAndIdNot(request.getEmail(), id)) {
             throw new UserAlreadyExistsException("email", request.getEmail());
         }
 
@@ -75,8 +77,9 @@ public class UserService {
         return converter.toUserResponseDtoFromUserEntity(entity);
     }
 
-    public void changePassword(Integer Id, ChangePasswordRequestDto request) {
-        UserEntity entity = findActiveUser(Id);
+
+    public void changePassword(Integer id, ChangePasswordRequestDto request) {
+        UserEntity entity = getActiveUser(id);
 
         if (!passwordEncoder.matches(request.getOldPassword(), entity.getPassword())) {
             throw new InvalidPasswordException("Old password is incorrect");
@@ -84,18 +87,23 @@ public class UserService {
         entity.setPassword(passwordEncoder.encode(request.getNewPassword()));
     }
 
-    @Transactional
+
     public void deleteUser(Integer Id) {
-        findActiveUser(Id).setEnabled(false);
+        getActiveUser(Id).setEnabled(false);
     }
 
-    public void activateUser(Integer Id) {
-        UserEntity entity = repository.findById(Id)
-                .orElseThrow(() -> new UserNotFoundException(Id));
+
+    public void activateUser(Integer id) {
+        UserEntity entity = repository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+
+        if (entity.isEnabled()) {
+            throw new UserAlreadyActivateException("User already activate");
+        }
         entity.setEnabled(true);
     }
-    private UserEntity findActiveUser(Integer id) {
-        return repository.findByIdAndEnabledTrue(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+    private UserEntity getActiveUser(Integer id) {
+         return repository.findByIdAndIsEnabledTrue(id)
+                .orElseThrow(() -> new UserAlreadyDeactiveteException(id));
     }
 }

@@ -1,11 +1,10 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.TaskExceptions;
 
 import com.example.taskmanagemant.controller.TaskController;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,7 +13,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -150,6 +148,22 @@ public class GlobalTaskExceptionHandler {
         response.put("path", request.getRequestURI());
         response.put("message", "Internal server error");
         response.put("status", 500);
+        response.put("timestamp", LocalDateTime.now());
+
+        return response;
+    }
+
+    @ExceptionHandler(InvalidTaskAssignmentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> handleInvalidTaskAssignment(
+            InvalidTaskAssignmentException ex,
+            HttpServletRequest request
+    ) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        log.error("Invalid task assignment error, path={}", request.getRequestURI(), ex);
+        response.put("path", request.getRequestURI());
+        response.put("message", "Status bad request");
+        response.put("status", 400);
         response.put("timestamp", LocalDateTime.now());
 
         return response;

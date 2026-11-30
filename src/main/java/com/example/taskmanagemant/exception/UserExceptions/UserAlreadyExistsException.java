@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception;
+package com.example.taskmanagemant.exception.UserExceptions;
 
 public class UserAlreadyExistsException extends RuntimeException {
     public UserAlreadyExistsException(String field, String value) {

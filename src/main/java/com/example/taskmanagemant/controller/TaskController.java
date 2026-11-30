@@ -7,6 +7,8 @@ import com.example.taskmanagemant.dto.response.TaskResponseDto;
 import com.example.taskmanagemant.entity.enums.TaskPriority;
 import com.example.taskmanagemant.entity.enums.TaskStatus;
 import com.example.taskmanagemant.service.TaskService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,17 +36,28 @@ public class TaskController {
     }
 
     @PostMapping
-    public void saveTask(@RequestBody AddTaskRequestDto requestDto) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public void saveTask(@RequestBody @Valid AddTaskRequestDto requestDto) {
         service.saveTask(requestDto);
     }
 
+    @PatchMapping("/assignee/{id}/{assigneeId}")
+    public void changeAssignee(
+            @PathVariable Integer id,
+            @PathVariable Integer assigneeId
+    ) {
+        service.changeAssignee(id, assigneeId);
+    }
+
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Integer id) {
         service.deleteById(id);
     }
 
     @PutMapping("/{id}")
-    public void updateTask(@PathVariable Integer id, @RequestBody UpdateTaskRequestDto requestDto) {
+    public void updateTask(@PathVariable Integer id,
+                           @RequestBody @Valid UpdateTaskRequestDto requestDto) {
         service.updateTask(id, requestDto);
     }
 }
