@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception.UserExceptions;
+package com.example.taskmanagemant.exception;
 
 class UserAlreadyDeletedException extends RuntimeException {
     public UserAlreadyDeletedException(String message) {

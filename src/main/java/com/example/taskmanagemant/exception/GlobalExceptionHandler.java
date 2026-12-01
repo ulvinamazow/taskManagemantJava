@@ -1,10 +1,11 @@
-package com.example.taskmanagemant.exception.TaskExceptions;
+package com.example.taskmanagemant.exception;
 
 import com.example.taskmanagemant.controller.TaskController;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,12 +14,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice(assignableTypes = TaskController.class)
 @Slf4j
-public class GlobalTaskExceptionHandler {
+public class GlobalExceptionHandler {
 
     @ExceptionHandler(TaskNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -137,6 +139,7 @@ public class GlobalTaskExceptionHandler {
         return response;
     }
 
+    /*
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Map<String, Object> handleUnexpected(
@@ -152,6 +155,24 @@ public class GlobalTaskExceptionHandler {
 
         return response;
     }
+    */
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, Object> handleAccessDenied(
+            AccessDeniedException ex,
+            HttpServletRequest request
+    ) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        log.error("Invalid task assignment error, path={}", request.getRequestURI(), ex);
+        response.put("path", request.getRequestURI());
+        response.put("message", "Status forbidden");
+        response.put("status", 403);
+        response.put("timestamp", LocalDateTime.now());
+
+        return response;
+    }
+
 
     @ExceptionHandler(InvalidTaskAssignmentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -167,5 +188,40 @@ public class GlobalTaskExceptionHandler {
         response.put("timestamp", LocalDateTime.now());
 
         return response;
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<UserErrorResponse> handleNotFound(UserNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<UserErrorResponse> handleNotFound(UserAlreadyExistsException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<UserErrorResponse> handleInvalidPassword(InvalidPasswordException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
+
+
+    @ExceptionHandler(UserAlreadyDeletedException.class)
+    public ResponseEntity<UserErrorResponse> handleUserDeleted(UserAlreadyDeletedException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(UserAlreadyActivateException.class)
+    public ResponseEntity<UserErrorResponse> handleUserAlreadyActivate(UserAlreadyActivateException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), null);
+    }
+
+
+    private ResponseEntity<UserErrorResponse> build(HttpStatus status,
+                                                    String message,
+                                                    Map<String, String> errors)
+    {
+        return ResponseEntity.status(status)
+                .body(new UserErrorResponse(status.value(), message, errors, LocalDateTime.now()));
     }
 }

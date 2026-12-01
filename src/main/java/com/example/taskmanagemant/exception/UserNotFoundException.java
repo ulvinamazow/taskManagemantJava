@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception.UserExceptions;
+package com.example.taskmanagemant.exception;
 
 public class UserNotFoundException extends RuntimeException {
     public UserNotFoundException(Integer id) {

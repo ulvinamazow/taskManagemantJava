@@ -7,12 +7,11 @@ import com.example.taskmanagemant.dto.request.UserUpdateRequestDto;
 import com.example.taskmanagemant.dto.response.UserPageResponse;
 import com.example.taskmanagemant.dto.response.UserResponseDto;
 import com.example.taskmanagemant.entity.UserEntity;
-import com.example.taskmanagemant.exception.UserExceptions.*;
+import com.example.taskmanagemant.exception.*;
 import com.example.taskmanagemant.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,12 +30,15 @@ public class UserService {
     }
 
     public UserResponseDto saveUser(UserCreateRequestDto request) {
-        if (repository.existsByUsername(request.getUsername())) {
-            throw new UserAlreadyExistsException("username", request.getUsername());
+        String username = request.getUsername().trim().toLowerCase();
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (repository.existsByUsername(username)) {
+            throw new UserAlreadyExistsException("username already exists: ", request.getUsername());
         }
 
-        if (repository.existsByEmail(request.getEmail())) {
-            throw new UserAlreadyExistsException("email", request.getEmail());
+        if (repository.existsByEmail(email)) {
+            throw new UserAlreadyExistsException("email already exists: ", request.getEmail());
         }
 
         UserEntity entity = converter.toEntityFromUserCreateRequestDto(request);
@@ -64,11 +66,15 @@ public class UserService {
     public UserResponseDto updateUser(Integer id, UserUpdateRequestDto request) {
         UserEntity entity = getActiveUser(id);
 
-        if (repository.existsByUsernameAndIdNot(request.getUsername(), id)) {
+
+        String username = request.getUsername().trim().toLowerCase();
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (repository.existsByUsernameAndIdNot(username, id)) {
             throw new UserAlreadyExistsException("username", request.getUsername());
         }
 
-        if (repository.existsByEmailAndIdNot(request.getEmail(), id)) {
+        if (repository.existsByEmailAndIdNot(email, id)) {
             throw new UserAlreadyExistsException("email", request.getEmail());
         }
 
@@ -105,5 +111,9 @@ public class UserService {
     private UserEntity getActiveUser(Integer id) {
          return repository.findByIdAndIsEnabledTrue(id)
                 .orElseThrow(() -> new UserAlreadyDeactiveteException(id));
+    }
+    protected UserEntity getUserEntityById(Integer id) {
+        return repository.findByIdAndIsEnabledTrue(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
     }
 }

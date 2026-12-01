@@ -1,4 +1,4 @@
-package com.example.taskmanagemant.exception.UserExceptions;
+package com.example.taskmanagemant.exception;
 
 public class InvalidUserStateException extends RuntimeException{
     public InvalidUserStateException(String message) {

@@ -9,6 +9,7 @@ import com.example.taskmanagemant.entity.enums.TaskStatus;
 import com.example.taskmanagemant.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,6 +22,7 @@ public class TaskController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ROLE_USER')")
     public PageResponseDto<AllTaskResponseDto> getAll(
             @RequestParam(defaultValue = "0") int pageNumber,
             @RequestParam(defaultValue = "10") int pageSize,
